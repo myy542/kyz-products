@@ -1,31 +1,37 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, CheckCircleIcon } from "@/components/Icons";
 
-export default function ContactSection() {
+const PRODUCT_OPTIONS = [
+  "Rotary Shaft Oil Seals",
+  "Precision Industrial O-Rings",
+  "Elastomeric Shaft Couplings",
+  "Industrial Flange Gaskets",
+  "Custom Molded / CNC Parts",
+] as const;
+
+interface ContactSectionProps {
+  initialProduct?: string;
+}
+
+export default function ContactSection({ initialProduct }: ContactSectionProps) {
+  const defaultProduct = PRODUCT_OPTIONS.includes(
+    initialProduct as (typeof PRODUCT_OPTIONS)[number]
+  )
+    ? (initialProduct as string)
+    : PRODUCT_OPTIONS[0];
+
   const [customerType, setCustomerType] = useState<"business" | "individual">("business");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [productInterest, setProductInterest] = useState("Rotary Shaft Oil Seals");
+  const [productInterest, setProductInterest] = useState(defaultProduct);
   const [message, setMessage] = useState("");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const customEvent = event as CustomEvent<string>;
-      if (customEvent.detail) {
-        setProductInterest(customEvent.detail);
-        setSubmittedRef(null);
-      }
-    };
-    window.addEventListener("kyz:select-product", handler);
-    return () => window.removeEventListener("kyz:select-product", handler);
-  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,75 +47,60 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-24 bg-slate-50 border-t border-slate-200/80 scroll-mt-20">
+    <section className="py-12 md:py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Direct Engineering & Sales Desk Info */}
-          <div className="lg:col-span-5 space-y-8">
-            <div>
-              <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-blue-600 mb-3">
-                <span className="h-px w-6 bg-blue-600" />
-                Request for Quotation
-              </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-slate-950 tracking-tight">
-                Speak with Our Technical Sales Team
-              </h2>
-              <p className="mt-4 text-base text-slate-600 leading-relaxed">
-                Whether you are sourcing standard replacement seals or commissioning custom-molded parts from CAD blueprints, our engineers prepare itemized quotations with verified lead times.
+          <div className="lg:col-span-5 space-y-6">
+            <div className="rounded-2xl bg-white p-6 border border-slate-200/90 shadow-2xs">
+              <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
+                B2B Procurement &amp; Custom CAD
               </p>
+              <h2 className="mt-1.5 text-lg font-bold text-slate-950">
+                Have technical drawings or spec sheets ready?
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Register a Business Portal account to attach CAD drawings, reference images, and track versioned quotations online.
+              </p>
+              <Link
+                href="/signup"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+              >
+                <span>Register Business Account</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
             </div>
 
-            <div className="space-y-4">
-              <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-2xs">
-                <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
-                  B2B Procurement &amp; Custom CAD
-                </p>
-                <p className="mt-1 font-semibold text-slate-950">
-                  Have technical drawings or spec sheets ready?
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Register a Business Portal account to attach CAD drawings, reference images, and track versioned quotations online.
-                </p>
-                <Link
-                  href="/signup"
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
-                >
-                  <span>Register Business Account</span>
-                  <ArrowRightIcon className="h-4 w-4" />
-                </Link>
+            <div className="rounded-2xl bg-slate-950 text-slate-200 p-6 border border-slate-800 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                  Response SLA
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  Under 24 Business Hours
+                </span>
               </div>
-
-              <div className="rounded-2xl bg-slate-950 text-slate-200 p-6 border border-slate-800 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                    Response SLA
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Under 24 Business Hours
-                  </span>
+              <dl className="space-y-2.5 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-slate-400">Payment Channels</dt>
+                  <dd className="font-medium text-white text-right">Bank Transfer, Card, GCash, Maya</dd>
                 </div>
-                <dl className="space-y-2.5 text-sm">
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-slate-400">Payment Channels</dt>
-                    <dd className="font-medium text-white text-right">Bank Transfer, Card, GCash, Maya</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-slate-400">Fulfillment</dt>
-                    <dd className="font-medium text-white text-right">Plant Pickup &amp; Nationwide Courier</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-slate-400">Operating Hours</dt>
-                    <dd className="font-mono text-white text-right">Mon–Sat • 08:00–17:30</dd>
-                  </div>
-                </dl>
-              </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-slate-400">Fulfillment</dt>
+                  <dd className="font-medium text-white text-right">Plant Pickup &amp; Nationwide Courier</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-slate-400">Operating Hours</dt>
+                  <dd className="font-mono text-white text-right">Mon–Sat • 08:00–17:30</dd>
+                </div>
+              </dl>
             </div>
           </div>
 
           {/* Right Column: Interactive RFQ Form */}
           <div className="lg:col-span-7">
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 md:p-10">
+            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8">
               {submittedRef ? (
                 <div className="py-8 text-center space-y-5">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200">
@@ -148,12 +139,12 @@ export default function ContactSection() {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                     <div>
-                      <h3 className="text-xl font-bold text-slate-950">
+                      <h2 className="text-xl font-bold text-slate-950">
                         Quick Specification &amp; Quote Form
-                      </h3>
+                      </h2>
                       <p className="text-sm text-slate-500">
                         Tell us your dimensions, elastomer material, or quantity.
                       </p>
@@ -193,7 +184,7 @@ export default function ContactSection() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="rfq-name" className="block text-sm font-semibold text-slate-700 mb-1.5">
                         Full Name <span className="text-red-500">*</span>
@@ -225,7 +216,7 @@ export default function ContactSection() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {customerType === "business" ? (
                       <div>
                         <label htmlFor="rfq-company" className="block text-sm font-semibold text-slate-700 mb-1.5">
@@ -266,11 +257,11 @@ export default function ContactSection() {
                         onChange={(e) => setProductInterest(e.target.value)}
                         className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition"
                       >
-                        <option value="Rotary Shaft Oil Seals">Rotary Shaft Oil Seals</option>
-                        <option value="Precision Industrial O-Rings">Precision Industrial O-Rings</option>
-                        <option value="Elastomeric Shaft Couplings">Elastomeric Shaft Couplings</option>
-                        <option value="Industrial Flange Gaskets">Industrial Flange Gaskets</option>
-                        <option value="Custom Molded / CNC Parts">Custom Molded / CNC Parts</option>
+                        {PRODUCT_OPTIONS.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -300,7 +291,7 @@ export default function ContactSection() {
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-7 py-3.5 text-sm font-semibold text-white hover:bg-blue-700 transition shadow-sm cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-7 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition shadow-xs cursor-pointer"
                     >
                       <span>Submit Quotation Inquiry</span>
                       <ArrowRightIcon className="h-4 w-4" />

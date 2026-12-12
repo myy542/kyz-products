@@ -19,7 +19,7 @@ export interface CatalogItem {
   customizable: boolean;
 }
 
-const CATALOG_ITEMS: CatalogItem[] = [
+export const CATALOG_ITEMS: CatalogItem[] = [
   {
     id: "oil-seals",
     skuSeries: "KYZ-TC / SC SERIES",
@@ -78,45 +78,34 @@ const CATALOG_ITEMS: CatalogItem[] = [
   },
 ];
 
-const CATEGORIES = ["All", "Oil Seals", "O-Rings", "Couplings", "Gaskets"] as const;
+export const CATEGORIES = ["All", "Oil Seals", "O-Rings", "Couplings", "Gaskets"] as const;
+export type CatalogCategory = (typeof CATEGORIES)[number];
 
-export default function CatalogPreview() {
-  const [activeCategory, setActiveCategory] =
-    useState<(typeof CATEGORIES)[number]>("All");
+interface CatalogPreviewProps {
+  initialCategory?: string;
+}
+
+export default function CatalogPreview({ initialCategory }: CatalogPreviewProps) {
+  const validInitial = CATEGORIES.includes(initialCategory as CatalogCategory)
+    ? (initialCategory as CatalogCategory)
+    : "All";
+
+  const [activeCategory, setActiveCategory] = useState<CatalogCategory>(validInitial);
 
   const visibleItems =
     activeCategory === "All"
       ? CATALOG_ITEMS
       : CATALOG_ITEMS.filter((item) => item.category === activeCategory);
 
-  const handleSelectForQuote = (productName: string) => {
-    window.dispatchEvent(
-      new CustomEvent("kyz:select-product", { detail: productName })
-    );
-    const el = document.getElementById("contact");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
-    <section id="products" className="py-24 bg-white border-t border-slate-200/70 scroll-mt-20">
+    <section className="py-12 md:py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header + Filter Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-blue-600 mb-3">
-              <span className="h-px w-6 bg-blue-600" />
-              Core Product Lines
-            </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-950 tracking-tight">
-              Engineered Sealing &amp; Power Transmission Catalog
-            </h2>
-            <p className="mt-3 text-base md:text-lg text-slate-600">
-              Standard stocked SKUs ready for immediate reservation alongside custom-molded and CNC-cut specifications.
-            </p>
-          </div>
-
+        {/* Filter Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <p className="text-sm text-slate-600">
+            Showing <span className="font-semibold text-slate-950">{visibleItems.length}</span> product{" "}
+            {visibleItems.length === 1 ? "line" : "lines"}
+          </p>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter product categories">
             {CATEGORIES.map((category) => {
               const active = activeCategory === category;
@@ -129,8 +118,8 @@ export default function CatalogPreview() {
                   onClick={() => setActiveCategory(category)}
                   className={`px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
                     active
-                      ? "bg-slate-950 text-white shadow-sm"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+                      ? "bg-slate-950 text-white shadow-xs"
+                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   {category}
@@ -145,7 +134,7 @@ export default function CatalogPreview() {
           {visibleItems.map((item) => (
             <article
               key={item.id}
-              className="group flex flex-col bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:border-blue-300/80 transition-all duration-300"
+              className="group flex flex-col bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl hover:border-blue-300/80 transition-all duration-300"
             >
               {/* Studio Photo */}
               <div className="relative aspect-square bg-slate-100 overflow-hidden border-b border-slate-200/70">
@@ -156,7 +145,7 @@ export default function CatalogPreview() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                <div className="absolute top-3 left-3">
                   <span className="rounded-md bg-slate-950/85 backdrop-blur-xs px-2.5 py-1 font-mono text-[11px] font-medium text-white">
                     {item.skuSeries}
                   </span>
@@ -172,9 +161,9 @@ export default function CatalogPreview() {
 
               {/* Card Body */}
               <div className="p-6 flex flex-col flex-1">
-                <h3 className="text-lg font-bold text-slate-950 group-hover:text-blue-700 transition-colors">
+                <h2 className="text-lg font-bold text-slate-950 group-hover:text-blue-700 transition-colors">
                   {item.name}
-                </h3>
+                </h2>
                 <p className="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
                   {item.summary}
                 </p>
@@ -205,13 +194,12 @@ export default function CatalogPreview() {
 
                 {/* Actions */}
                 <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectForQuote(item.name)}
-                    className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-400 transition cursor-pointer"
+                  <Link
+                    href={`/contact?product=${encodeURIComponent(item.name)}`}
+                    className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-400 transition"
                   >
                     Request Quote
-                  </button>
+                  </Link>
                   <Link
                     href="/login"
                     className="inline-flex items-center justify-center gap-1 rounded-xl bg-blue-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition"
@@ -231,9 +219,9 @@ export default function CatalogPreview() {
             <p className="font-mono text-xs uppercase tracking-widest text-blue-400">
               500+ Active Industrial Variants
             </p>
-            <h3 className="mt-1 text-xl font-bold">
+            <h2 className="mt-1 text-xl font-bold">
               Need full dimensional tables, unit pricing, or live inventory availability?
-            </h3>
+            </h2>
             <p className="mt-1 text-sm text-slate-300">
               Sign in to the KYZ Client Portal to browse full SKU specs, reserve stock, or upload CAD drawings for versioned quotations.
             </p>
